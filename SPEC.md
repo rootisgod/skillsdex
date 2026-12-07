@@ -1,5 +1,16 @@
 # SkillsDex Product and Technical Spec
 
+## Architecture review handoff — 7 December 2026
+
+The 22 November review covered the working tree based on `0046dd6`, including the machine assignment and CLI download changes. All four proposals are open.
+
+1. **Record each completed skill install.** Start in `runInstallSet` in `cli_install.go`. In a two-skill set, declining the second overwrite left the first skill on disk with no manifest entry. The machine assignment path already saves the manifest after each successful target. The first regression test should decline the second overwrite, verify that `skillsdex installed` lists the first skill, then uninstall it and verify its files are removed.
+2. **Share managed install status across Installed, Sync and Doctor.** After switching Claude profiles, Installed reported `clean` for the previous profile’s copy while sync preview reported `different-profile`. Check that all three can explain the inactive profile and that a TUI refresh can reuse each skill’s remote result.
+3. **Keep machine selections and receipts together.** The picker pins a revision and the device reports against its request ID. Exercise both paths by selecting a newer revision, delivering a late receipt for the old request, and checking that the newer selection still shows as waiting.
+4. **Give inspection and restore one portable backup decoder.** Inspection pairs manifest metadata with decoded packages by array position. Both paths should agree on the files and flags for each skill, including in older skill-only backups.
+
+Two temporary checks confirmed the install-set and Claude-profile findings on 22 November. Eight existing focused tests passed on Windows. A ninth, `TestRunBackupExportAndRestoreUseAuthenticatedAPI`, expected Unix mode `0600` and saw `0666` on Windows. It passed under Linux in WSL.
+
 ## Updated product direction — November 2026
 
 ### Implementation checkpoint
